@@ -10,7 +10,11 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
+  const [guestName, setGuestName] = useState("");
+  const [guestError, setGuestError] = useState<string | null>(null);
+  const [guestLoading, setGuestLoading] = useState(false);
+
+  const { login, guestLogin } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -31,6 +35,31 @@ export function LoginPage() {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGuestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGuestError(null);
+
+    if (!guestName.trim()) {
+      setGuestError("Please enter a display name.");
+      return;
+    }
+
+    setGuestLoading(true);
+    try {
+      await guestLogin(guestName.trim());
+      const next = sanitizeRedirectUrl(searchParams.get("next"));
+      navigate(next, { replace: true });
+    } catch (err) {
+      if (err instanceof Error) {
+        setGuestError(err.message);
+      } else {
+        setGuestError("Couldn't join as guest. Check your connection and try again.");
+      }
+    } finally {
+      setGuestLoading(false);
     }
   };
 
@@ -71,6 +100,30 @@ export function LoginPage() {
 
             <Button type="submit" variant="primary" loading={loading} className="w-full mt-2">
               Log in
+            </Button>
+          </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-line" />
+            <span className="text-ui-xs text-ink-soft">or</span>
+            <div className="h-px flex-1 bg-line" />
+          </div>
+
+          <form onSubmit={handleGuestSubmit} className="flex flex-col gap-3">
+            <TextInput
+              label="Guest display name"
+              type="text"
+              autoComplete="name"
+              required
+              value={guestName}
+              onChange={(e) => setGuestName(e.target.value)}
+              placeholder="Your name"
+              hint="For shared links—creates a session without an email"
+              error={guestError ?? undefined}
+            />
+
+            <Button type="submit" variant="secondary" loading={guestLoading} className="w-full">
+              Continue as guest
             </Button>
           </form>
 

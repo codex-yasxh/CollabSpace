@@ -12,6 +12,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  guestLogin: (name: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -42,37 +43,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refreshUser();
   }, [refreshUser]);
 
-  const login = async (email: string, password: string) => {
-    const res = await fetch("/api/auth/login", {
+  const authenticate = async (
+    endpoint: string,
+    payload: Record<string, string>,
+    fallbackMessage: string,
+  ) => {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(payload),
     });
 
     if (!res.ok) {
       const errData = (await res.json()) as { error?: { message?: string } };
-      throw new Error(errData.error?.message || "Couldn't sign in. Check your connection and try again.");
+      throw new Error(errData.error?.message || fallbackMessage);
     }
 
     const data = (await res.json()) as { user: User };
     setUser(data.user);
   };
 
-  const register = async (name: string, email: string, password: string) => {
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
-    });
+  const login = (email: string, password: string) =>
+    authenticate(
+      "/api/auth/login",
+      { email, password },
+      "Couldn't sign in. Check your connection and try again.",
+    );
 
-    if (!res.ok) {
-      const errData = (await res.json()) as { error?: { message?: string } };
-      throw new Error(errData.error?.message || "Couldn't create your account. Check your connection and try again.");
-    }
+  const register = (name: string, email: string, password: string) =>
+    authenticate(
+      "/api/auth/register",
+      { name, email, password },
+      "Couldn't create your account. Check your connection and try again.",
+    );
 
-    const data = (await res.json()) as { user: User };
-    setUser(data.user);
-  };
+  const guestLogin = (name: string) =>
+    authenticate(
+      "/api/auth/guest",
+      { name },
+      "Couldn't join as guest. Check your connection and try again.",
+    );
 
   const logout = async () => {
     try {
@@ -83,7 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, guestLogin, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

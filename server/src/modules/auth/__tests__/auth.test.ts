@@ -177,4 +177,41 @@ describe("Auth Endpoints & Middleware (Vitest + Supertest)", () => {
       expect(cookies.some((c) => c.includes(`${AUTH_COOKIE_NAME}=;`))).toBe(true);
     });
   });
+
+  describe("POST /api/auth/guest", () => {
+    it("creates a real guest user, sets httpOnly cookie, and authenticates /api/auth/me", async () => {
+      const res = await request(app)
+        .post("/api/auth/guest")
+        .send({ name: "Audience Guest" })
+        .expect(201);
+
+      expect(res.body.user).toBeDefined();
+      expect(res.body.user.name).toBe("Audience Guest");
+      expect(res.body.user.email).toMatch(/^guest-.*@guest\.collabspace\.local$/);
+      expect(res.body.user.password_hash).toBeUndefined();
+      expect(res.body.token).toBeUndefined();
+
+      const rawCookies = res.headers["set-cookie"];
+      const cookies = Array.isArray(rawCookies) ? rawCookies : typeof rawCookies === "string" ? [rawCookies] : [];
+      const tokenCookie = cookies.find((c) => c.startsWith(`${AUTH_COOKIE_NAME}=`));
+      expect(tokenCookie).toBeDefined();
+      expect(tokenCookie).toContain("HttpOnly");
+
+      const guestCookie = tokenCookie!.split(";")[0]!;
+      const meRes = await request(app)
+        .get("/api/auth/me")
+        .set("Cookie", [guestCookie])
+        .expect(200);
+      expect(meRes.body.user.name).toBe("Audience Guest");
+    });
+
+    it("rejects empty guest name with 400 validation error", async () => {
+      const res = await request(app)
+        .post("/api/auth/guest")
+        .send({ name: "   " })
+        .expect(400);
+
+      expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    });
+  });
 });

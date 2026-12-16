@@ -3,8 +3,17 @@ import { env } from "../config/env.js";
 
 const { Pool } = pg;
 
+function resolveSslConfig(databaseUrl: string): pg.PoolConfig["ssl"] {
+  const needsSsl =
+    databaseUrl.includes("sslmode=require") ||
+    /\.(render\.com|rlwy\.net|railway\.app|neon\.tech|supabase\.co)(:|\/|$)/i.test(databaseUrl);
+
+  return needsSsl ? { rejectUnauthorized: false } : undefined;
+}
+
 export const pool = new Pool({
   connectionString: env.DATABASE_URL,
+  ssl: resolveSslConfig(env.DATABASE_URL),
 });
 
 export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
