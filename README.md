@@ -4,6 +4,14 @@
 
 CollabSpace is a real-time collaborative document editing platform modeled after Google Docs. It provides conflict-free multi-user text editing, live presence indicators, deterministic collaborator colors, granular role-based access control, debounced database persistence, and offline reconnection convergence.
 
+## Live Deployment (Railway)
+
+- **App URL**: `https://collabspace-production-f8af0dfb.up.railway.app`
+- **Health Check**: `GET https://collabspace-production-f8af0dfb.up.railway.app/api/health` → `200` `{"ok":true}`
+- **Live Presentation Demo Document**: `https://collabspace-production-f8af0dfb.up.railway.app/d/d8f31674-ef68-4758-9b1e-639f91e6159e` (shared as `EDITOR` for anyone with the link; QR code saved at `design/collabspace-ppt-qr.png` and `design/collabspace-ppt-qr.svg`)
+- **Deployed Commit**: `81ede2c` on `main` (`001_init.sql` applied, listening on port `8080` in `production` mode)
+- **Railway Service Environment Variables Configured**: `NODE_ENV`, `DATABASE_URL` (`${{Postgres.DATABASE_URL}}`), `JWT_SECRET` (64-char hex), `CLIENT_ORIGIN`, `ALLOWED_ORIGINS`
+
 ---
 
 ## 1. Prerequisites
