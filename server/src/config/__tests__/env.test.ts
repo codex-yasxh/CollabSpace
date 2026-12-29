@@ -17,12 +17,12 @@ describe("Environment platform origin resolution", () => {
     process.env = originalEnv;
   });
 
-  it("automatically includes Railway and Render platform origins in ALLOWED_ORIGINS", async () => {
+  it("automatically includes Railway platform origins in ALLOWED_ORIGINS", async () => {
     process.env.RAILWAY_PUBLIC_DOMAIN = "collabspace-demo.up.railway.app";
-    process.env.RENDER_EXTERNAL_URL = "https://collabspace-ab12.onrender.com/";
+    process.env.RAILWAY_STATIC_URL = "https://collabspace-static.up.railway.app/";
 
     const { env } = await import("../env.js");
     expect(env.ALLOWED_ORIGINS).toContain("https://collabspace-demo.up.railway.app");
-    expect(env.ALLOWED_ORIGINS).toContain("https://collabspace-ab12.onrender.com");
+    expect(env.ALLOWED_ORIGINS).toContain("https://collabspace-static.up.railway.app");
   });
 });

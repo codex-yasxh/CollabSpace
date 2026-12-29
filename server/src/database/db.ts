@@ -6,7 +6,7 @@ const { Pool } = pg;
 function resolveSslConfig(databaseUrl: string): pg.PoolConfig["ssl"] {
   const needsSsl =
     databaseUrl.includes("sslmode=require") ||
-    /\.(render\.com|rlwy\.net|railway\.app|neon\.tech|supabase\.co)(:|\/|$)/i.test(databaseUrl);
+    /\.(rlwy\.net|railway\.app|neon\.tech|supabase\.co)(:|\/|$)/i.test(databaseUrl);
 
   return needsSsl ? { rejectUnauthorized: false } : undefined;
 }

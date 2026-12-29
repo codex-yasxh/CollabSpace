@@ -1,8 +1,6 @@
 ﻿# CollabSpace
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/codex-yasxh/CollabSpace)
-
-CollabSpace is a real-time collaborative document editor modeled after Google Docs. It combines conflict-free CRDT synchronization (Yjs + Tiptap) with a monochrome interface where color is reserved strictly for human collaborators—their avatars, selection highlights, and live named carets—backed by server-enforced role-based access control and debounced PostgreSQL persistence.
+CollabSpace is a real-time collaborative document editor modeled after Google Docs. It pairs conflict-free CRDT synchronization (Yjs + Tiptap) with an intentionally monochrome interface where color is reserved strictly for human collaborators—their avatars, selection highlights, and live named carets—backed by server-enforced role-based access control and debounced PostgreSQL persistence.
 
 - **Live Deployment:** https://collabspace-production-f8af0dfb.up.railway.app
 - **Health Check:** `GET https://collabspace-production-f8af0dfb.up.railway.app/api/health` -> `{"ok":true}`
@@ -42,7 +40,7 @@ CollabSpace is a real-time collaborative document editor modeled after Google Do
 | :--- | :--- | :--- |
 | **Frontend (`client/`)** | React 19, TypeScript, Vite 8, Tailwind CSS v4, Radix UI, Tiptap v3, Yjs, `y-websocket`, self-hosted `Hanken Grotesk` & `Source Serif 4` | Document workspace, rich-text CRDT editor, presence carets, share dialog, save-status indicator |
 | **Backend (`server/`)** | Node.js 22, Express 5, TypeScript, `ws`, Yjs / `y-protocols`, `jsonwebtoken`, `bcryptjs`, `zod`, `pg` | REST API, WebSocket upgrade auth/origin checks, in-memory `RoomManager`, Yjs sync + RBAC filter, PostgreSQL persistence |
-| **Database** | PostgreSQL 16 (Docker Compose locally; managed Postgres on Railway/Render) | `users`, `documents` (`content_state bytea`), and `document_members` |
+| **Database** | PostgreSQL 16 (Docker Compose locally; managed Postgres on Railway) | `users`, `documents` (`content_state bytea`), and `document_members` |
 
 ---
 
@@ -115,7 +113,7 @@ CollabSpace/
 ├── docs/assets/             # Genuine screenshots and live split-view MP4 demo
 ├── design/                  # DESIGN.md token specification and reference captures
 ├── docker-compose.yml       # Local PostgreSQL 16 service
-├── railway.json / render.yaml
+├── railway.json
 └── package.json             # npm workspaces root scripts
 ```
 

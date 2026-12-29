@@ -28,7 +28,6 @@ const envSchema = z.object({
     .transform((val) => {
       const configured = val.split(",").map((s) => s.trim().replace(/\/+$/, "")).filter(Boolean);
       const platformOrigins = [
-        normalizeOrigin(process.env.RENDER_EXTERNAL_URL),
         normalizeOrigin(process.env.RAILWAY_PUBLIC_DOMAIN),
         normalizeOrigin(process.env.RAILWAY_STATIC_URL),
       ].filter((origin): origin is string => origin !== null);
